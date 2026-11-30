@@ -8,7 +8,7 @@ class UserIsProfileOwnerMixin(UserPassesTestMixin):
 
 
 class PaginationMixin:
-    paginate_by = 10
+    paginate_by = 5
     max_pages_to_show = 3
 
     def get_paginated_queryset(self, queryset, request):
