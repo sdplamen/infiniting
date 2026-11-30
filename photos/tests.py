@@ -577,34 +577,31 @@ class HtmxTest(TestCase):
         self.assertEqual(response.status_code, 403)
 
 
-class HtmxFeedTest(TestCase):
-    """Infinite scroll: page N ends with a link that HTMX swaps for page N+1."""
+class FeedPaginationTest(TestCase):
+    """The home feed shows 5 photos per page with numbered page links."""
 
     def setUp(self):
         owner = UserModel.objects.create_user(username='feed-owner', password='pw-12345678')
         self.photos = [Photo.objects.create(author=owner.photographer, image=f'photos/f{i}', caption=f'кадър {i}')
                        for i in range(12)]   # 5 per page: pages 1, 2, 3
 
-    def test_first_page_ends_with_a_more_link(self):
+    def test_first_page_has_five_photos_and_page_links(self):
         page = self.client.get(reverse('photo-home'))
         self.assertContains(page, 'class="photo-grid-container"', count=5)
-        self.assertContains(page, 'hx-get="?page=2"')
-        self.assertContains(page, 'href="?page=2"')               # works without JavaScript too
-        self.assertContains(page, 'hx-trigger="revealed, click"')
+        self.assertContains(page, 'href="?page=2"')
+        self.assertContains(page, 'Страница 1 от 3')
+        self.assertNotContains(page, 'hx-get="?page=')                 # no infinite scroll
 
-    def test_htmx_gets_only_the_next_cards(self):
-        part = self.client.get(reverse('photo-home'), {'page': 2}, HTTP_HX_REQUEST='true')
-        html = part.content.decode()
-        self.assertNotIn('<html', html)
-        self.assertNotIn('Качи снимка', html)
-        self.assertContains(part, 'class="photo-grid-container"', count=5)
-        self.assertContains(part, 'hx-get="?page=3"')
+    def test_htmx_request_still_gets_one_full_page(self):
+        page = self.client.get(reverse('photo-home'), {'page': 2}, HTTP_HX_REQUEST='true')
+        self.assertContains(page, '<html')
+        self.assertContains(page, 'class="photo-grid-container"', count=5)
 
-    def test_last_page_ends_the_feed(self):
-        part = self.client.get(reverse('photo-home'), {'page': 3}, HTTP_HX_REQUEST='true')
-        self.assertContains(part, 'class="photo-grid-container"', count=2)
-        self.assertNotContains(part, 'hx-get=')
-        self.assertContains(part, 'Това са всички снимки.')
+    def test_last_page(self):
+        page = self.client.get(reverse('photo-home'), {'page': 3})
+        self.assertContains(page, 'class="photo-grid-container"', count=2)
+        self.assertContains(page, 'Страница 3 от 3')
+        self.assertContains(page, 'aria-current="page">3<')
 
 
 from photos.models import Bookmark
@@ -652,7 +649,7 @@ class BookmarkTest(TestCase):
         self.assertRedirects(response, f"{reverse('login')}?next={self.url('photo-bookmark')}")
         self.assertRedirects(self.client.get(reverse('photo-saved')), f"{reverse('login')}?next={reverse('photo-saved')}")
 
-    def test_saved_page_is_private_newest_first_and_scrolls(self):
+    def test_saved_page_is_private_newest_first_and_paginated(self):
         for photo in self.photos:                                           # saved 0..6, newest is 6
             Bookmark.objects.create(user=self.reader, photo=photo)
         Bookmark.objects.create(user=self.owner, photo=self.photos[1])     # someone else's
@@ -662,12 +659,12 @@ class BookmarkTest(TestCase):
         self.assertContains(page, 'class="photo-grid-container"', count=5)
         titles = [f'кадър {i}' for i in (6, 5, 4, 3, 2)]
         self.assertEqual([t for t in titles if t in page.content.decode()], titles)
-        self.assertContains(page, 'hx-get="?page=2"')
+        self.assertContains(page, 'href="?page=2"')
         self.assertContains(page, 'name="next" value="saved"', count=5)
 
-        part = self.client.get(reverse('photo-saved'), {'page': 2}, **self.HX)
-        self.assertNotIn('<html', part.content.decode())
-        self.assertContains(part, 'class="photo-grid-container"', count=2)
+        second = self.client.get(reverse('photo-saved'), {'page': 2})
+        self.assertContains(second, 'class="photo-grid-container"', count=2)
+        self.assertContains(second, 'Страница 2 от 2')
 
         self.client.force_login(self.owner)
         mine = self.client.get(reverse('photo-saved'))

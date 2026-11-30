@@ -25,10 +25,6 @@ class IndexView(ListView):
     def get_queryset(self):
         return Photo.objects.for_cards().order_by('-uploaded_at', '-pk')
 
-    def get_template_names(self):
-        # HTMX infinite scroll asks for the next page: send just its cards and "more" link
-        return ['photos/_feed_page.html'] if is_htmx(self.request) else [self.template_name]
-
 class FullPhotoView(DetailView):
     """Dark-room lightbox: one photo on #0d0d0d, with its neighbours in feed
     order (newest first) for ←/→ and a loupe (static/js/lightbox.js).
@@ -239,16 +235,13 @@ def unbookmark_photo(request, pk):
 
 
 class SavedPhotosView(LoginRequiredMixin, ListView):
-    """The user's bookmarks, newest first, with the feed's cards and infinite scroll."""
+    """The user's bookmarks, newest first, with the feed's cards, 5 per page."""
     template_name = 'photos/photo-saved.html'
     paginate_by = 5
 
     def get_queryset(self):
         return (Bookmark.objects.filter(user=self.request.user)
                 .select_related('photo__author__user', 'photo__group'))
-
-    def get_template_names(self):
-        return ['photos/_feed_page.html'] if is_htmx(self.request) else [self.template_name]
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)

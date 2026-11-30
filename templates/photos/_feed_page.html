@@ -1,6 +1,5 @@
-{% comment %} One page of feed cards plus the link to the next page. The home feed includes it, and
-   IndexView returns it alone to HTMX: the link loads the next page when it scrolls into view
-   and is replaced by it (infinite scroll). Without JavaScript the link opens the next page. {% endcomment %}
+{% comment %} One page of feed cards (5 per page) and the numbered paginator below them.
+   The home feed and the saved-photos page include it. {% endcomment %}
 {% for photo in photos %}
     <div class="photo-grid-container">
         <div class="card-custom">
@@ -26,13 +25,6 @@
     <p>{{ empty_message|default:'Няма налични снимки.' }}</p>
 {% endfor %}
 
-{% if page_obj.has_next %}
-    <a href="?page={{ page_obj.next_page_number }}" class="feed-more text-button"
-       hx-get="?page={{ page_obj.next_page_number }}" hx-trigger="revealed, click" hx-swap="outerHTML"
-       hx-indicator="this">
-        <span class="feed-more__label"><i class="fas fa-arrow-down me-1"></i>Още снимки</span>
-        <span class="feed-more__loading" aria-hidden="true">Зареждане…</span>
-    </a>
-{% elif page_obj.number > 1 %}
-    <p class="feed-end text-muted">Това са всички снимки.</p>
+{% if is_paginated %}
+    {% include 'paginator.html' %}
 {% endif %}
