@@ -3,13 +3,16 @@ from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import UploadedFile
 from django.core.validators import MinValueValidator, MaxValueValidator
 from django.db import models
-from django.db.models import Avg, Count, OuterRef, Subquery
+from django.db.models import Avg, Count, OuterRef, Subquery, Sum
 from django.db.models.functions import Coalesce
 from groups.models import Group
 from photos.exif import EXIF_LABELS, extract_exif
 from users.models import Photographer
 
 User = get_user_model()
+
+# A photo whose ratings add up to this many stars can be put up for auction.
+AUCTION_MIN_STARS = 50
 
 
 def _per_photo(model, aggregate):
@@ -26,14 +29,21 @@ class PhotoQuerySet(models.QuerySet):
         return self.select_related('author__user', 'group')
 
     def with_counts(self):
-        """likes_count, comments_count, ratings_count and average_rating,
-        computed in the same query instead of one query per photo per count."""
+        """likes_count, comments_count, ratings_count, average_rating and
+        stars_total (sum of all rating scores), computed in the same query
+        instead of one query per photo per count."""
         return self.annotate(
             likes_count=Coalesce(_per_photo(Like, Count('pk')), 0),
             comments_count=Coalesce(_per_photo(Comment, Count('pk')), 0),
             ratings_count=Coalesce(_per_photo(Rating, Count('pk')), 0),
             average_rating=_per_photo(Rating, Avg('score')),
+            stars_total=Coalesce(_per_photo(Rating, Sum('score')), 0),
         )
+
+    def auction_eligible(self):
+        """Photos with at least AUCTION_MIN_STARS stars and no auction yet."""
+        return (self.annotate(stars_sum=Coalesce(_per_photo(Rating, Sum('score')), 0))
+                .filter(stars_sum__gte=AUCTION_MIN_STARS, auction__isnull=True))
 
 
 class Photo(models.Model):

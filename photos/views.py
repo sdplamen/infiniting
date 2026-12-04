@@ -10,7 +10,7 @@ from django.urls import reverse_lazy, reverse
 from django.views.generic import CreateView, ListView, DetailView, UpdateView, DeleteView
 from photos.direct_upload import upload_signature
 from photos.forms import PhotoUploadForm, CommentForm, RatingForm, PhotoDetailForm
-from photos.models import Bookmark, Photo, Like, Rating, Comment
+from photos.models import AUCTION_MIN_STARS, Bookmark, Photo, Like, Rating, Comment
 from users.models import Photographer
 from photos.mixins import UserIsObjectAuthorMixin, PhotoFormProcessingMixin
 
@@ -115,6 +115,12 @@ def photo_page_context(request, photo, comment_form=None):
         'comment_form': comment_form or CommentForm(),
         'is_bookmarked': user.is_authenticated and Bookmark.objects.filter(photo=photo, user=user).exists(),
         'rating_form': RatingForm(),
+        # staff may start an auction for a photo that has collected enough stars
+        'can_create_auction': (
+            (user.is_staff or user.is_superuser)
+            and getattr(photo, 'stars_total', 0) >= AUCTION_MIN_STARS
+            and not hasattr(photo, 'auction')
+        ),
         'form': PhotoDetailForm(
             photo=photo,
             user=user,

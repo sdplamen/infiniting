@@ -69,6 +69,14 @@ class AuctionCreateView(LoginRequiredMixin, StaffOrSuperuserRequiredMixin, Creat
     template_name = 'auctions/auction-create.html'
     success_url = reverse_lazy('auction-list')
 
+    def get_initial(self):
+        # opened from a photo's page: ?photo=<pk> preselects that photo
+        initial = super().get_initial()
+        photo = self.request.GET.get('photo')
+        if photo and photo.isdigit():
+            initial['photo'] = int(photo)
+        return initial
+
 @login_required
 def place_bid(request, pk):
     auction = get_object_or_404(Auction, pk=pk)

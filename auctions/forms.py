@@ -1,5 +1,6 @@
 from django import forms
 from django.utils import timezone
+from photos.models import Photo
 from .models import Auction, Bid, AuctionComment
 
 
@@ -11,6 +12,11 @@ class AuctionCreateForm(forms.ModelForm):
             'start_time': forms.DateTimeInput(attrs={'type': 'datetime-local'}),
             'end_time': forms.DateTimeInput(attrs={'type': 'datetime-local'}),
         }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # only photos that collected enough stars and are not auctioned yet
+        self.fields['photo'].queryset = Photo.objects.auction_eligible().select_related('author__user')
 
 class BidForm(forms.ModelForm):
     class Meta:

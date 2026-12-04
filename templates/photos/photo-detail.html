@@ -53,6 +53,12 @@
                     {% endif %}
                 </div>
 
+                {% if can_create_auction %}
+                    <div class="text-center">
+                        <a href="{% url 'auction-create' %}?photo={{ photo.pk }}" class="create-link"><i class="fas fa-gavel me-1"></i>Създай нов аукцион</a>
+                    </div>
+                {% endif %}
+
             </div>
         </div>
     </div>

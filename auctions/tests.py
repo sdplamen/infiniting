@@ -316,3 +316,64 @@ class AuctionDeleteTest(TestCase):
             self.assertNotContains(self.client.get(self.detail), f'href="{self.url}"')
             self.assertEqual(self.client.post(self.url).status_code, 403)
         self.assertTrue(Auction.objects.filter(pk=self.auction.pk).exists())
+
+
+class AuctionCreateFromPhotoTest(TestCase):
+    """The 'create auction' link lives on the photo page, for photos with 50+ stars."""
+
+    def setUp(self):
+        from photos.models import Photo, Rating
+        from users.models import Photographer
+        User = get_user_model()
+        self.staff = User.objects.create_user(username='staffer', password='pw-12345678', is_staff=True)
+        author = Photographer.objects.get_or_create(
+            user=User.objects.create_user(username='author', password='pw-12345678'))[0]
+        self.photo = Photo.objects.create(author=author, image='dummy_image.jpg')
+        self.raters = [Photographer.objects.get_or_create(
+            user=User.objects.create_user(username=f'rater{i}', password='pw-12345678'))[0] for i in range(10)]
+        self.Rating = Rating
+
+    def rate(self, count, score=5):
+        for rater in self.raters[:count]:
+            self.Rating.objects.create(user=rater, photo=self.photo, score=score)
+
+    def detail(self, user=None):
+        if user:
+            self.client.force_login(user)
+        return self.client.get(reverse('photo-detail', kwargs={'pk': self.photo.pk}))
+
+    def test_no_create_link_on_auction_list(self):
+        self.client.force_login(self.staff)
+        page = self.client.get(reverse('auction-list'))
+        self.assertNotContains(page, reverse('auction-create'))
+
+    def test_link_hidden_below_50_stars(self):
+        self.rate(9)  # 45 stars
+        self.assertNotContains(self.detail(self.staff), reverse('auction-create'))
+
+    def test_link_shown_at_50_stars_for_staff(self):
+        self.rate(10)  # 50 stars
+        self.assertContains(self.detail(self.staff), f'{reverse("auction-create")}?photo={self.photo.pk}')
+
+    def test_link_hidden_for_non_staff(self):
+        self.rate(10)
+        self.assertNotContains(self.detail(self.raters[0].user), reverse('auction-create'))
+        self.client.logout()
+        self.assertNotContains(self.detail(), reverse('auction-create'))
+
+    def test_link_hidden_when_already_auctioned(self):
+        self.rate(10)
+        now = timezone.now()
+        Auction.objects.create(photo=self.photo, start_time=now, end_time=now + timedelta(days=1))
+        self.assertNotContains(self.detail(self.staff), reverse('auction-create'))
+
+    def test_create_form_preselects_photo_and_offers_only_eligible(self):
+        from photos.models import Photo
+        other = Photo.objects.create(author=self.photo.author, image='dummy_image.jpg')
+        self.rate(10)
+        self.client.force_login(self.staff)
+        page = self.client.get(reverse('auction-create') + f'?photo={self.photo.pk}')
+        choices = list(page.context['form'].fields['photo'].queryset)
+        self.assertEqual(choices, [self.photo])
+        self.assertNotIn(other, choices)
+        self.assertEqual(page.context['form'].initial['photo'], self.photo.pk)

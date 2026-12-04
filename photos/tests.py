@@ -372,8 +372,7 @@ class CreateLinksAndButtonsTest(TestCase):
         self.client.force_login(staff)
         for list_name, create_name, label in (('photo-home', 'photo-create', 'Качи снимка'),
                                               ('article-list', 'article-create', 'Създай нова статия'),
-                                              ('group-list', 'group-create', 'Създай нова група'),
-                                              ('auction-list', 'auction-create', 'Създай нов аукцион')):
+                                              ('group-list', 'group-create', 'Създай нова група')):
             page = self.client.get(reverse(list_name))
             self.assertContains(page, f'href="{reverse(create_name)}" class="create-link"', msg_prefix=list_name)
             self.assertContains(page, label, msg_prefix=list_name)
