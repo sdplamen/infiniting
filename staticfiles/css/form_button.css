@@ -38,8 +38,10 @@
 .icon-button.icon-rate i.bi-star-fill { color: #ffc107; }
 .icon-button.icon-rate i.bi-star { color: #0095af; }
 .icon-like-toggle { border: none; background: none; padding: 5px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
-.icon-like-toggle i { font-size: 1.2rem; color: #0095af; }
-.icon-like-toggle i.fas.fa-thumbs-up { color: #0095af; }
+/* like thumb: white, teal on hover/focus (filled = liked) */
+.icon-like-toggle i { font-size: 1.2rem; line-height: 1; color: #f8f6f6; transition: color 0.15s ease; }
+.icon-like-toggle:hover i,
+.icon-like-toggle:focus-visible i { color: #0095af; }
 .icon-button.icon-disabled i { color: #0095af; cursor: not-allowed; }
 .like-count, .rating-count { margin-left: 5px; font-size: 0.9rem; vertical-align: middle; }
 
@@ -96,7 +98,7 @@ a.image-link, a.image-link:hover { display: block; border: 0; padding: 0; backgr
 
 /* photo detail, logged out: the thumb is a link to the login page */
 a.like-login-link, a.like-login-link:hover { border: 0; background: none; text-shadow: none; }
-a.like-login-link:hover i { color: #00b3c7; }
+a.like-login-link:hover i { color: #0095af; }
 
 /* comment bins: inline after the comment date, same size as the other round icons */
 .inline-owner-actions { display: inline-flex; gap: 6px; margin-left: 8px; vertical-align: middle; }

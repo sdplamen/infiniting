@@ -15,7 +15,7 @@
                           hx-post="{% url 'photo-unlike' pk=photo.pk %}" hx-target="closest .photo-grid-container" hx-swap="outerHTML swap:0.2s">
                         {% csrf_token %}
                         <input type="hidden" name="next" value="saved">
-                        <button type="submit" class="icon-like-toggle" title="Махни харесването" aria-label="Махни харесването на „{{ photo.caption|default:'Без заглавие' }}“"><i class="fas fa-thumbs-up" aria-hidden="true"></i></button>
+                        <button type="submit" class="icon-like-toggle" title="Махни харесването" aria-label="Махни харесването на „{{ photo.caption|default:'Без заглавие' }}“"><i class="bi bi-hand-thumbs-up-fill" aria-hidden="true"></i></button>
                     </form>
                 {% endif %}
             </div>

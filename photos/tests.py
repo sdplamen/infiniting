@@ -490,7 +490,7 @@ class PhotoCountsTest(TestCase):
         Comment.objects.create(user=owner, photo=photo, text='x')
 
         profile = self.client.get(reverse('user-profile-detail', kwargs={'pk': owner.photographer.pk}))
-        self.assertContains(profile, '<span class="likes-count"><i class="fas fa-thumbs-up"></i> 2</span>', html=True)
+        self.assertContains(profile, '<span class="likes-count"><i class="bi bi-hand-thumbs-up-fill"></i> 2</span>', html=True)
         self.assertContains(profile, '<span class="comments-count"><i class="fas fa-comment"></i> 1</span>', html=True)
         self.assertContains(profile, '2 оценки')
         detail = self.client.get(reverse('photo-detail', kwargs={'pk': photo.pk}))

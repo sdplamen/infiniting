@@ -7,12 +7,12 @@
             {% csrf_token %}
             <button type="submit" id="like-button" class="icon-like-toggle" aria-pressed="{% if form.has_liked %}true{% else %}false{% endif %}"
                     title="{% if form.has_liked %}Махни харесването{% else %}Харесай{% endif %}" aria-label="Харесай снимката">
-                <i class="{% if form.has_liked %}fas fa-thumbs-up{% else %}far fa-thumbs-up{% endif %}"></i>
+                <i class="bi {% if form.has_liked %}bi-hand-thumbs-up-fill{% else %}bi-hand-thumbs-up{% endif %}" aria-hidden="true"></i>
             </button>
         </form>
         <span class="like-count">{{ photo.likes_count }}</span>
     {% else %}
-        <a href="{% url 'login' %}" class="icon-like-toggle like-login-link" title="Влезте, за да харесате" aria-label="Влезте, за да харесате"><i class="far fa-thumbs-up"></i></a>
+        <a href="{% url 'login' %}" class="icon-like-toggle like-login-link" title="Влезте, за да харесате" aria-label="Влезте, за да харесате"><i class="bi bi-hand-thumbs-up" aria-hidden="true"></i></a>
         <span class="like-count">{{ photo.likes_count }}</span>
     {% endif %}
 </div>
