@@ -10,12 +10,12 @@
             <div class="card-body">
                 <h5 class="card-title"><a href="{% url 'photo-detail' pk=photo.pk %}" class="title-link" title="Виж детайли"><strong>{{ photo.caption|default:'Без заглавие' }}</strong></a></h5>
                 {% if saved_page %}
-                    {# on the saved-photos page: un-save, and HTMX removes this card #}
-                    <form method="POST" action="{% url 'photo-unbookmark' pk=photo.pk %}" class="saved-remove"
-                          hx-post="{% url 'photo-unbookmark' pk=photo.pk %}" hx-target="closest .photo-grid-container" hx-swap="outerHTML swap:0.2s">
+                    {# on the saved-photos page (the user's likes): unlike, and HTMX removes this card #}
+                    <form method="POST" action="{% url 'photo-unlike' pk=photo.pk %}" class="saved-remove"
+                          hx-post="{% url 'photo-unlike' pk=photo.pk %}" hx-target="closest .photo-grid-container" hx-swap="outerHTML swap:0.2s">
                         {% csrf_token %}
                         <input type="hidden" name="next" value="saved">
-                        <button type="submit" class="icon-bookmark-toggle is-on" title="Махни от запазените" aria-label="Махни „{{ photo.caption|default:'Без заглавие' }}“ от запазените"><i class="bi bi-bookmark-fill" aria-hidden="true"></i></button>
+                        <button type="submit" class="icon-like-toggle" title="Махни харесването" aria-label="Махни харесването на „{{ photo.caption|default:'Без заглавие' }}“"><i class="fas fa-thumbs-up" aria-hidden="true"></i></button>
                     </form>
                 {% endif %}
             </div>

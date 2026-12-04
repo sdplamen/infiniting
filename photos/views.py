@@ -10,7 +10,7 @@ from django.urls import reverse_lazy, reverse
 from django.views.generic import CreateView, ListView, DetailView, UpdateView, DeleteView
 from photos.direct_upload import upload_signature
 from photos.forms import PhotoUploadForm, CommentForm, RatingForm, PhotoDetailForm
-from photos.models import AUCTION_MIN_STARS, Bookmark, Photo, Like, Rating, Comment
+from photos.models import AUCTION_MIN_STARS, Photo, Like, Rating, Comment
 from users.models import Photographer
 from photos.mixins import UserIsObjectAuthorMixin, PhotoFormProcessingMixin
 
@@ -113,7 +113,6 @@ def photo_page_context(request, photo, comment_form=None):
         'photo': photo,
         'comments': list(photo.comments.select_related('user__photographer').order_by('-created_at')),
         'comment_form': comment_form or CommentForm(),
-        'is_bookmarked': user.is_authenticated and Bookmark.objects.filter(photo=photo, user=user).exists(),
         'rating_form': RatingForm(),
         # staff may start an auction for a photo that has collected enough stars
         'can_create_auction': (
@@ -201,8 +200,14 @@ def like_photo(request, pk):
 def unlike_photo(request, pk):
     photo = get_object_or_404(Photo, pk=pk)
     Like.objects.filter(user=request.user, photo=photo).delete()
+    # unliked from the saved-photos page (it lists the user's likes)
+    from_saved = request.POST.get('next') == 'saved'
     if is_htmx(request):
+        if from_saved:
+            return HttpResponse('')   # the saved-photos card swaps itself out for nothing
         return render_photo_part(request, pk, 'photos/_like.html')
+    if from_saved:
+        return redirect('photo-saved')
     return redirect('photo-detail', pk=pk)
 
 
@@ -215,45 +220,21 @@ def sign_upload(request):
     return JsonResponse(upload_signature())
 
 
-@login_required
-@require_POST
-def bookmark_photo(request, pk):
-    photo = get_object_or_404(Photo, pk=pk)
-    Bookmark.objects.get_or_create(user=request.user, photo=photo)
-    if is_htmx(request):
-        return render_photo_part(request, pk, 'photos/_bookmark.html')
-    return redirect('photo-detail', pk=pk)
-
-
-@login_required
-@require_POST
-def unbookmark_photo(request, pk):
-    photo = get_object_or_404(Photo, pk=pk)
-    Bookmark.objects.filter(user=request.user, photo=photo).delete()
-    if is_htmx(request):
-        if request.POST.get('next') == 'saved':
-            return HttpResponse('')   # the saved-photos card swaps itself out for nothing
-        return render_photo_part(request, pk, 'photos/_bookmark.html')
-    # removed from the saved-photos page: go back there
-    if request.POST.get('next') == 'saved':
-        return redirect('photo-saved')
-    return redirect('photo-detail', pk=pk)
-
-
 class SavedPhotosView(LoginRequiredMixin, ListView):
-    """The user's bookmarks, newest first, with the feed's cards, 5 per page."""
+    """The photos the user liked, most recently liked first, with the feed's cards, 5 per page."""
     template_name = 'photos/photo-saved.html'
     paginate_by = 5
 
     def get_queryset(self):
-        return (Bookmark.objects.filter(user=self.request.user)
-                .select_related('photo__author__user', 'photo__group'))
+        return (Like.objects.filter(user=self.request.user)
+                .select_related('photo__author__user', 'photo__group')
+                .order_by('-created_at', '-pk'))
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context['photos'] = [bookmark.photo for bookmark in context['page_obj']]
+        context['photos'] = [like.photo for like in context['page_obj']]
         context['saved_page'] = True
-        context['empty_message'] = 'Все още нямате запазени снимки. Натиснете отметката под снимка, за да я запазите тук.'
+        context['empty_message'] = 'Все още нямате запазени снимки. Харесайте снимка, за да я запазите тук.'
         return context
 
 

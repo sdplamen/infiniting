@@ -603,10 +603,8 @@ class FeedPaginationTest(TestCase):
         self.assertContains(page, 'aria-current="page">3<')
 
 
-from photos.models import Bookmark
-
-
-class BookmarkTest(TestCase):
+class SavedPhotosAreLikesTest(TestCase):
+    """Liking a photo saves it: the saved-photos page lists the user's likes."""
     HX = {'HTTP_HX_REQUEST': 'true'}
 
     def setUp(self):
@@ -620,38 +618,23 @@ class BookmarkTest(TestCase):
     def url(self, name, photo=None):
         return reverse(name, kwargs={'pk': (photo or self.photo).pk})
 
-    def test_toggle_on_photo_page_with_htmx(self):
+    def test_no_separate_save_button_on_photo_page(self):
         page = self.client.get(self.url('photo-detail'))
-        self.assertContains(page, f'hx-post="{self.url("photo-bookmark")}"')
-        self.assertContains(page, 'aria-pressed="false"', count=2)            # like and bookmark
+        self.assertNotContains(page, 'photo-bookmark')
+        self.assertNotContains(page, 'bookmark-button')
+        self.assertContains(page, f'hx-post="{self.url("photo-like")}"')
 
-        part = self.client.post(self.url('photo-bookmark'), **self.HX)
-        self.assertRegex(part.content.decode(), r'^\s*<div id="photo-bookmark"')
-        self.assertContains(part, 'bi-bookmark-fill')
-        self.assertContains(part, f'hx-post="{self.url("photo-unbookmark")}"')
-        self.assertTrue(Bookmark.objects.filter(user=self.reader, photo=self.photo).exists())
-
-        self.client.post(self.url('photo-bookmark'), **self.HX)               # twice: still one
-        self.assertEqual(Bookmark.objects.count(), 1)
-
-        part = self.client.post(self.url('photo-unbookmark'), **self.HX)
-        self.assertContains(part, 'aria-pressed="false"')
-        self.assertFalse(Bookmark.objects.exists())
-
-    def test_without_javascript_and_logged_out(self):
-        self.assertRedirects(self.client.post(self.url('photo-bookmark')), self.url('photo-detail'))
-        self.assertEqual(self.client.get(self.url('photo-bookmark')).status_code, 405)
-        self.client.logout()
-        page = self.client.get(self.url('photo-detail'))
-        self.assertContains(page, 'title="Влезте, за да запазвате снимки"')
-        response = self.client.post(self.url('photo-bookmark'))
-        self.assertRedirects(response, f"{reverse('login')}?next={self.url('photo-bookmark')}")
-        self.assertRedirects(self.client.get(reverse('photo-saved')), f"{reverse('login')}?next={reverse('photo-saved')}")
+    def test_liking_saves_and_unliking_removes(self):
+        self.client.post(self.url('photo-like'), **self.HX)
+        page = self.client.get(reverse('photo-saved'))
+        self.assertContains(page, 'кадър 0')
+        self.client.post(self.url('photo-unlike'), **self.HX)
+        self.assertNotContains(self.client.get(reverse('photo-saved')), 'кадър 0')
 
     def test_saved_page_is_private_newest_first_and_paginated(self):
-        for photo in self.photos:                                           # saved 0..6, newest is 6
-            Bookmark.objects.create(user=self.reader, photo=photo)
-        Bookmark.objects.create(user=self.owner, photo=self.photos[1])     # someone else's
+        for photo in self.photos:                                           # liked 0..6, newest is 6
+            Like.objects.create(user=self.reader, photo=photo)
+        Like.objects.create(user=self.owner, photo=self.photos[1])         # someone else's
 
         page = self.client.get(reverse('photo-saved'))
         self.assertContains(page, 'Запазени снимки')
@@ -659,6 +642,7 @@ class BookmarkTest(TestCase):
         titles = [f'кадър {i}' for i in (6, 5, 4, 3, 2)]
         self.assertEqual([t for t in titles if t in page.content.decode()], titles)
         self.assertContains(page, 'href="?page=2"')
+        self.assertContains(page, f'hx-post="{self.url("photo-unlike", self.photos[6])}"')
         self.assertContains(page, 'name="next" value="saved"', count=5)
 
         second = self.client.get(reverse('photo-saved'), {'page': 2})
@@ -669,13 +653,18 @@ class BookmarkTest(TestCase):
         mine = self.client.get(reverse('photo-saved'))
         self.assertContains(mine, 'class="photo-grid-container"', count=1)
 
-    def test_removing_from_saved_page(self):
-        Bookmark.objects.create(user=self.reader, photo=self.photo)
-        part = self.client.post(self.url('photo-unbookmark'), {'next': 'saved'}, **self.HX)
+    def test_removing_from_saved_page_unlikes(self):
+        Like.objects.create(user=self.reader, photo=self.photo)
+        part = self.client.post(self.url('photo-unlike'), {'next': 'saved'}, **self.HX)
         self.assertEqual((part.status_code, part.content), (200, b''))     # the card swaps itself out
-        self.assertFalse(Bookmark.objects.exists())
-        Bookmark.objects.create(user=self.reader, photo=self.photo)
-        self.assertRedirects(self.client.post(self.url('photo-unbookmark'), {'next': 'saved'}), reverse('photo-saved'))
+        self.assertFalse(Like.objects.exists())
+        Like.objects.create(user=self.reader, photo=self.photo)
+        self.assertRedirects(self.client.post(self.url('photo-unlike'), {'next': 'saved'}), reverse('photo-saved'))
+        self.assertFalse(Like.objects.exists())
+
+    def test_logged_out_redirects_to_login(self):
+        self.client.logout()
+        self.assertRedirects(self.client.get(reverse('photo-saved')), f"{reverse('login')}?next={reverse('photo-saved')}")
 
     def test_empty_saved_page_and_nav_link(self):
         page = self.client.get(reverse('photo-saved'))
@@ -683,8 +672,3 @@ class BookmarkTest(TestCase):
         self.assertContains(page, f'href="{reverse("photo-saved")}" title="Запазени снимки"')
         self.client.logout()
         self.assertNotContains(self.client.get(reverse('photo-home')), reverse('photo-saved'))
-
-    def test_deleting_the_photo_removes_bookmarks(self):
-        Bookmark.objects.create(user=self.reader, photo=self.photo)
-        self.photo.delete()
-        self.assertFalse(Bookmark.objects.exists())

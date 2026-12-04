@@ -44,7 +44,6 @@
                 <div class="form-field inline-form-field photo-actions-bar">
                     {% include 'photos/_like.html' %}
                     {% include 'photos/_rating.html' %}
-                    {% include 'photos/_bookmark.html' %}
                     {% if form.can_edit_delete %}
                         <div class="owner-actions">
                             <a href="{% url 'photo-edit' pk=photo.pk %}" class="owner-action owner-action-edit" title="Редактирай" aria-label="Редактирай снимката"><i class="fas fa-pen"></i></a>
