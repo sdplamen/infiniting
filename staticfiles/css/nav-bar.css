@@ -72,11 +72,6 @@
     text-shadow: none;
 }
 
-/* the Saved photos (liked) thumb turns teal on hover, like the like buttons */
-.nav-links li a i.bi-hand-thumbs-up { transition: background-color 0.3s ease, color 0.15s ease; }
-.nav-links li a:hover i.bi-hand-thumbs-up,
-.nav-links li a:focus-visible i.bi-hand-thumbs-up { color: #0095af; }
-
 /* keep page content and footer from hiding behind the fixed bottom bar */
 body {
     padding-bottom: 75px;

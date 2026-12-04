@@ -127,4 +127,4 @@ Unliking a photo, on its page or with the thumb on its Saved photos card, remove
 
 Migration `photos/0004_bookmarks_to_likes` turned every earlier bookmark into a like (keeping the date it was saved) and dropped the old Bookmark table. Rolling it back restores an empty table, not the bookmarks.
 
-**Thumb icon:** every like control and the nav bar's Saved photos link use the Bootstrap Icons thumb (`bi-hand-thumbs-up`, filled when liked). It is white and turns teal (`#0095af`) on hover.
+**Thumb icon:** every like control and the nav bar's Saved photos link use the Bootstrap Icons thumb (`bi-hand-thumbs-up`, filled when liked), in white. Like buttons turn teal (`#0095af`) on hover; the nav bar thumb keeps the nav bar's usual hover highlight.
