@@ -104,3 +104,27 @@ upload fails, the form uploads the file the old way. The REST API still takes mu
 `card`, `large`, `full`). Each URL asks Cloudinary for that size with `f_auto,q_auto`, so browsers get
 AVIF or WebP when they support it. Cloudinary creates each variant once and caches it; each counts
 towards the plan's monthly transformation quota.
+
+---
+
+## Auctions from top-rated photos
+
+**A photo can go to auction once its ratings add up to 50 stars** (the sum of every 1–5 stars rating,
+e.g. ten 5-star ratings). The limit is `AUCTION_MIN_STARS` in `photos/models.py`.
+
+* The **Създай нов аукцион** button is no longer on the auctions page. It appears on a photo's page,
+  only for staff, once the photo has 50 stars and no auction yet.
+* The button opens the create form with that photo already selected. The form only offers photos that
+  qualify (`Photo.objects.auction_eligible()`), so the limit holds even when `/auctions/create/` is opened directly.
+
+---
+
+## Likes are saved photos
+
+**Liking a photo saves it.** There is no separate bookmark button: the **Saved photos** page (`/saved/`,
+the thumb in the nav bar) lists the photos you liked, most recently liked first, 5 per page, and only you see it.
+Unliking a photo, on its page or with the thumb on its Saved photos card, removes it from the list.
+
+Migration `photos/0004_bookmarks_to_likes` turned every earlier bookmark into a like (keeping the date it was saved) and dropped the old Bookmark table. Rolling it back restores an empty table, not the bookmarks.
+
+**Thumb icon:** every like control and the nav bar's Saved photos link use the Bootstrap Icons thumb (`bi-hand-thumbs-up`, filled when liked). It is white and turns teal (`#0095af`) on hover.
