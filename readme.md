@@ -128,3 +128,22 @@ Unliking a photo, on its page or with the thumb on its Saved photos card, remove
 Migration `photos/0004_bookmarks_to_likes` turned every earlier bookmark into a like (keeping the date it was saved) and dropped the old Bookmark table. Rolling it back restores an empty table, not the bookmarks.
 
 **Thumb icon:** every like control and the nav bar's Saved photos link use the Bootstrap Icons thumb (`bi-hand-thumbs-up`, filled when liked), in white. Like buttons turn teal (`#0095af`) on hover; the nav bar thumb keeps the nav bar's usual hover highlight.
+
+---
+
+## Install as an app (PWA)
+
+**The site is a Progressive Web App**, so it installs on phones and desktops like an app, with its own icon and a full-screen window:
+
+* **Android / Chrome / Edge:** the download button in the nav bar (or the browser's *Install app* menu item).
+* **iPhone / iPad (Safari):** *Share → Add to Home Screen*.
+
+What makes it work (`infiniting/pwa.py`):
+
+* `/manifest.webmanifest`: name, colours, icons (`static/images/pwa/`) and shortcuts to *Качи снимка* and *Запазени снимки*.
+* `/sw.js`: the service worker, served from the site root so it covers every page (`templates/pwa/sw.js`).
+  Pages always come from the network, so no one ever sees a stale or another user's page; without a connection it shows `/offline/`.
+  CSS, JS and fonts are cached and refreshed in the background, and the last 150 Cloudinary photos viewed are kept.
+* A new deploy changes the hashed static names, which renames the worker's caches, so the old ones are dropped.
+
+Service workers need HTTPS (or `localhost`). After changing anything in `static/`, run `python manage.py collectstatic`, as before.

@@ -5,6 +5,10 @@
         <li><a href="{% url 'essay-list' %}" title="Есета"><i class="bi bi-collection"></i></a></li>
         <li><a href="{% url 'auction-list' %}" title="Аукциони"><i class="bi bi-cash"></i></a></li>
         <li><a href="{% url 'group-list' %}" title="Групи"><i class="bi bi-people"></i></a></li>
+        {# shown by static/js/pwa.js when the browser offers to install the app #}
+        <li id="pwa-install-item" hidden>
+            <button type="button" id="pwa-install" class="custom-button" title="Инсталирай приложението" aria-label="Инсталирай приложението"><i class="bi bi-download"></i></button>
+        </li>
 
         {% if user.is_authenticated %}
             <li><a href="{% url 'photo-saved' %}" title="Запазени снимки"><i class="bi bi-hand-thumbs-up"></i></a></li>

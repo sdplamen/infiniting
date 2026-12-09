@@ -1,0 +1,38 @@
+{% load static %}<!DOCTYPE html>
+<html lang="bg">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="{{ theme_color }}">
+    <title>Няма връзка – Infiniting</title>
+    {# styled inline: this page is shown when nothing else can be loaded #}
+    <style>
+        html, body { height: 100%; margin: 0; }
+        body {
+            background: {{ theme_color }};
+            color: #D4ECFC;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            text-align: center; padding: 24px; box-sizing: border-box;
+        }
+        img { width: min(60vw, 260px); height: auto; margin-bottom: 32px; }
+        h1 { font-size: 1.4rem; margin: 0 0 12px; }
+        p { margin: 0 0 24px; max-width: 28rem; line-height: 1.5; opacity: .85; }
+        button {
+            background: #008999; color: #fff; border: 0; border-radius: 6px;
+            padding: 10px 22px; font-size: 1rem; cursor: pointer;
+        }
+        button:hover { background: #006F79; }
+    </style>
+</head>
+<body>
+    <img src="{% static 'images/infinity.png' %}" alt="Infiniting">
+    <h1>Няма връзка с интернет</h1>
+    <p>Проверете връзката си и опитайте отново. Снимките, които вече сте разглеждали, ще се заредят веднага щом сте онлайн.</p>
+    <button type="button" onclick="location.reload()">Опитай отново</button>
+    <script>
+        // come back on our own once the connection returns
+        window.addEventListener('online', () => location.reload());
+    </script>
+</body>
+</html>

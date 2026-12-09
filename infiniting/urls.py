@@ -19,10 +19,15 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from drf_spectacular.views import SpectacularAPIView, SpectacularRedocView, SpectacularSwaggerView
+from infiniting import pwa
 from users import views as user_views
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    # PWA: the worker must sit at the root to control every page
+    path('sw.js', pwa.service_worker, name='pwa-service-worker'),
+    path('manifest.webmanifest', pwa.manifest, name='pwa-manifest'),
+    path('offline/', pwa.offline, name='pwa-offline'),
     path('', include('photos.urls')),
     path('users/', include('users.urls')),
     path('groups/', include('groups.urls')),
