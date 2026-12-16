@@ -26,6 +26,7 @@ class PhotoUploadForm(forms.ModelForm):
     class Meta:
         model = Photo
         fields = ['image', 'caption', 'group']
+        widgets = {'image': forms.FileInput}   # no "Currently: …" / clear checkbox on edit
 
     def __init__(self, *args, user=None, **kwargs):
         super().__init__(*args, **kwargs)
