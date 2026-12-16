@@ -361,7 +361,7 @@ class AddCommentTextButtonTest(TestCase):
         photo = Photo.objects.create(author=Photographer.objects.get_or_create(user=user)[0], image='dummy_image.jpg')
         self.client.force_login(user)
         page = self.client.get(reverse('photo-detail', kwargs={'pk': photo.pk}))
-        self.assertContains(page, '<button type="submit" class="text-button"><i class="fas fa-paper-plane me-1"></i>Добави коментар</button>', html=True)
+        self.assertContains(page, '<button type="submit" class="text-button" title="Добави коментар" aria-label="Добави коментар"><i class="fas fa-paper-plane"></i></button>', html=True)
         self.assertNotContains(page, 'full-width">Добави коментар')
 
 

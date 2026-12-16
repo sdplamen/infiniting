@@ -11,6 +11,7 @@
 }
 .form-field input[type="text"], .form-field input[type="email"], .form-field input[type="password"], .form-field input[type="number"] { width: 50%; }
 .form-field select { width: 10%; }
+.form-field select.group-select { width: auto; min-width: 50%; max-width: 100%; }
 .form-field input[type="file"] { width: 100%; color: #D4ECFC; }
 .form-field .help-text { font-size: 0.8em; color: #A0B9D6; margin-top: 5px; }
 

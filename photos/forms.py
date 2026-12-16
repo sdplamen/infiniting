@@ -31,6 +31,7 @@ class PhotoUploadForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields['image'].required = False      # checked in clean(): a file or a direct upload
         self.fields['image'].widget.attrs.update({'accept': 'image/*', 'data-direct-upload': 'photo'})
+        self.fields['group'].widget.attrs['class'] = 'group-select'
         if user is not None:
             # approved groups, plus unapproved ones the user created or belongs to
             self.fields['group'].queryset = Group.visible_to(user).order_by('name')
