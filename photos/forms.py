@@ -32,7 +32,9 @@ class PhotoUploadForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields['image'].required = False      # checked in clean(): a file or a direct upload
         self.fields['image'].widget.attrs.update({'accept': 'image/*', 'data-direct-upload': 'photo'})
-        self.fields['group'].widget.attrs['class'] = 'group-select'
+        # caption and group share one size (static/css/form_button.css)
+        self.fields['caption'].widget.attrs['class'] = 'photo-meta-field'
+        self.fields['group'].widget.attrs['class'] = 'photo-meta-field'
         if user is not None:
             # approved groups, plus unapproved ones the user created or belongs to
             self.fields['group'].queryset = Group.visible_to(user).order_by('name')
