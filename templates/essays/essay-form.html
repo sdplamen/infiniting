@@ -1,12 +1,12 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}{% if object %}Редактирай есе{% else %}Ново есе{% endif %}{% endblock %}
+{% block title %}{% if object %}Редактирай есе{% else %}Създай ново есе{% endif %}{% endblock %}
 {% block extra_head %}<link rel="stylesheet" href="{% static 'css/essays.css' %}">{% endblock %}
 
 {% block content %}
 <div class="form-container essay-form">
-    <h2 class="text-center">{% if object %}Редактирай „{{ object.title }}“{% else %}Ново есе или контактен лист{% endif %}</h2>
+    <h2 class="text-center">{% if object %}Редактирай „{{ object.title }}“{% else %}Създай ново есе или контактен лист{% endif %}</h2>
     <form method="POST">
         {% csrf_token %}
         {% for field in form %}
