@@ -39,6 +39,8 @@ class EssayForm(forms.ModelForm):
             del self.fields['photos']
             self.fields['cover_photo'].queryset = Photo.objects.filter(essay_items__essay=self.instance)
             self.fields['cover_photo'].empty_label = 'Първият кадър'
+            # same size as caption/group on photo edit (static/css/form_button.css)
+            self.fields['cover_photo'].widget.attrs['class'] = 'photo-meta-field'
         else:
             del self.fields['cover_photo']  # no photos to choose from yet
             self.fields['photos'].queryset = photographer.photos.order_by('uploaded_at')
