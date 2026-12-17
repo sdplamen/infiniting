@@ -43,7 +43,7 @@ def manifest(request):
         'shortcuts': [
             {'name': 'Качи снимка', 'url': reverse('photo-create'),
              'icons': [{'src': static('images/pwa/icon-192.png'), 'sizes': '192x192'}]},
-            {'name': 'Запазени снимки', 'url': reverse('photo-saved'),
+            {'name': 'Любими снимки', 'url': reverse('photo-saved'),
              'icons': [{'src': static('images/pwa/icon-192.png'), 'sizes': '192x192'}]},
         ],
     }

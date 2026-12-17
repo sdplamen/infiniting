@@ -640,7 +640,7 @@ class SavedPhotosAreLikesTest(TestCase):
         Like.objects.create(user=self.owner, photo=self.photos[1])         # someone else's
 
         page = self.client.get(reverse('photo-saved'))
-        self.assertContains(page, 'Запазени снимки')
+        self.assertContains(page, 'Любими снимки на bm-reader')
         self.assertContains(page, 'class="photo-grid-container"', count=5)
         titles = [f'кадър {i}' for i in (6, 5, 4, 3, 2)]
         self.assertEqual([t for t in titles if t in page.content.decode()], titles)
@@ -671,7 +671,7 @@ class SavedPhotosAreLikesTest(TestCase):
 
     def test_empty_saved_page_and_nav_link(self):
         page = self.client.get(reverse('photo-saved'))
-        self.assertContains(page, 'Все още нямате запазени снимки.')
-        self.assertContains(page, f'href="{reverse("photo-saved")}" title="Запазени снимки"')
+        self.assertContains(page, 'Все още нямате любими снимки.')
+        self.assertContains(page, f'href="{reverse("photo-saved")}" title="Любими снимки на bm-reader"')
         self.client.logout()
         self.assertNotContains(self.client.get(reverse('photo-home')), reverse('photo-saved'))

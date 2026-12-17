@@ -234,7 +234,7 @@ class SavedPhotosView(LoginRequiredMixin, ListView):
         context = super().get_context_data(**kwargs)
         context['photos'] = [like.photo for like in context['page_obj']]
         context['saved_page'] = True
-        context['empty_message'] = 'Все още нямате запазени снимки. Харесайте снимка, за да я запазите тук.'
+        context['empty_message'] = 'Все още нямате любими снимки. Харесайте снимка, за да я добавите тук.'
         return context
 
 
