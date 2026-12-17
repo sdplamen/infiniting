@@ -145,4 +145,4 @@ a.photo-author { position: absolute; right: 8px; bottom: 8px; }
 .card-footer-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 
 /* list pages: the signed-in user's name next to the "create" link */
-.create-link .current-user-chip { vertical-align: middle; font-weight: 400; }
+.create-link .current-user-name { font-weight: 800; }

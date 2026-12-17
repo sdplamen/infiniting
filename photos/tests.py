@@ -376,11 +376,9 @@ class CreateLinksAndButtonsTest(TestCase):
             page = self.client.get(reverse(list_name))
             self.assertContains(page, f'href="{reverse(create_name)}" class="create-link"', msg_prefix=list_name)
             self.assertContains(page, label, msg_prefix=list_name)
-            self.assertContains(page, 'class="author-chip current-user-chip', msg_prefix=list_name)
-            self.assertContains(page, '</i>creator</span>', msg_prefix=list_name)
+            self.assertContains(page, f'{label}<span class="current-user-name">, creator</span>', msg_prefix=list_name)
         page = self.client.get(reverse('essay-list'))
-        self.assertContains(page, 'Създай ново есе')
-        self.assertContains(page, '</i>creator</span>')
+        self.assertContains(page, 'Създай ново есе<span class="current-user-name">, creator</span>')
         for create_name, label in (('photo-create', 'Качи снимка'), ('article-create', 'Публикувай статията'),
                                    ('group-create', 'Създай група'), ('auction-create', 'Създай аукциона')):
             page = self.client.get(reverse(create_name))
