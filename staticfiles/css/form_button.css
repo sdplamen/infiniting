@@ -127,7 +127,7 @@ a.login-link { display: inline-block; border: 0; padding: 0; margin: 6px 0 10px;
 .text-button-success:hover, .text-button-success:focus-visible { color: #3ddc84; }
 
 /* "Качи снимка" / "Създай нова …" at the top of lists: a text link with its icon */
-a.create-link { display: inline-block; border: 0; padding: 0; margin: 6px 0 10px; font-size: 1.05rem; font-weight: 600; }
+a.create-link { display: inline-block; border: 0; padding: 0; margin: 6px 0 10px; font-size: 1.05rem; font-weight: 500; }
 
 /* edit forms: round ✓ save and ✕ cancel icons (text lives in the hover hint) */
 button.owner-action-save { color: #3ddc84; }
@@ -144,6 +144,6 @@ a.photo-author { position: absolute; right: 8px; bottom: 8px; }
 /* cards: actions on the left, info pill on the right, on one bottom row */
 .card-footer-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-/* list pages: the signed-in user's name next to the "create" link */
-.create-link .current-user-name { font-weight: 400; }
-.create-link .current-user-name strong { font-weight: 800; }
+/* list pages: the signed-in user's name next to the "create" link; the whole link is one weight, only the name is bold */
+.create-link .current-user-name { font-weight: inherit; }
+.create-link .current-user-name strong { font-weight: 700; }
