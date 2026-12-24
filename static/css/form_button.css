@@ -16,35 +16,29 @@
 .form-field input[type="file"] { width: 100%; color: #D4ECFC; }
 .form-field .help-text { font-size: 0.8em; color: #A0B9D6; margin-top: 5px; }
 
+/* ---------- .custom-button ---------- */
+
+/* base: only the nav bar uses it (install app, log out); nav-bar.css strips its box there */
 .custom-button {
-    background-color: #008999;
-    color: #D4ECFC;
     margin: 5px auto;
     padding: 5px 10px;
     border: none;
     border-radius: 5px;
-    cursor: pointer;
+    background-color: #008999;
+    color: #D4ECFC;
     font-size: 1em;
+    cursor: pointer;
     transition: background-color 0.3s ease;
 }
 .custom-button:hover { background-color: #006F79; color: white; }
-.custom-button-primary { background-color: #008999; color: white; }
-.custom-button-secondary { background-color: #6c757d; color: white; }
-.custom-button-danger { background-color: #dc3545; color: white; }
-.custom-button-success { background-color: #28a745; color: white; }
-.custom-button-warning { background-color: #ffc107; color: #333; }
-.custom-button-info { background-color: #17a2b8; color: white; }
 
-.icon-button { border: none; background: none; padding: 5px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; color: #0095af; font-size: 1rem; }
-.icon-button i.bi { font-size: 1.2rem; line-height: 1; }
-.icon-button.icon-rate i.bi-star-fill { color: #ffc107; }
-.icon-button.icon-rate i.bi-star { color: #0095af; }
+/* ---------- icon buttons ---------- */
+
 .icon-like-toggle { border: none; background: none; padding: 5px; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; }
 /* like thumb: white, teal on hover/focus (filled = liked) */
 .icon-like-toggle i { font-size: 1.2rem; line-height: 1; color: #f8f6f6; transition: color 0.15s ease; }
 .icon-like-toggle:hover i,
 .icon-like-toggle:focus-visible i { color: #0095af; }
-.icon-button.icon-disabled i { color: #0095af; cursor: not-allowed; }
 .like-count, .rating-count { margin-left: 5px; font-size: 0.9rem; vertical-align: middle; }
 
 /* login / registration: centre every item, button lined up with the inputs */
@@ -57,7 +51,6 @@
 .form-centered .form-field select { display: block; margin-left: auto; margin-right: auto; }
 .form-centered .help-text ul { list-style-position: inside; padding-left: 0; }
 .form-centered .message-alert { margin-left: auto; margin-right: auto; }
-.form-centered .custom-button { display: block; width: 50%; margin: 20px auto 10px; }
 
 /* photo detail: like · rating · edit/delete on one row */
 .photo-actions-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
@@ -67,7 +60,8 @@
 a.owner-action-edit:link, a.owner-action-edit:visited { color: #ffc107; }
 a.owner-action-delete:link, a.owner-action-delete:visited { color: #ff6b78; }
 a.owner-action-edit:hover { background-color: #ffc107; color: #333; text-shadow: none; }
-a.owner-action-delete:hover { background-color: #dc3545; border-color: #dc3545; color: #fff; text-shadow: none; }
+/* delete never gets a background: the icon and its ring (currentColor) turn a stronger red */
+a.owner-action-delete:hover, a.owner-action-delete:focus-visible { color: #ff3347; text-shadow: none; }
 
 /* photo detail: 5-star rating. Stars sit in the DOM as 5..1 and row-reverse puts
    them back as 1..5, so `.star:hover ~ .star` lights every star before the hovered one. */
@@ -108,7 +102,7 @@ a.like-login-link:hover i { color: #0095af; }
 /* delete-comment bin is a <button> (POST form), so give it the link icons' colours */
 button.owner-action { background: none; cursor: pointer; }
 button.owner-action-delete { color: #ff6b78; }
-button.owner-action-delete:hover { background-color: #dc3545; border-color: #dc3545; color: #fff; }
+button.owner-action-delete:hover, button.owner-action-delete:focus-visible { color: #ff3347; }
 form.inline-owner-actions { margin: 0 0 0 8px; }
 
 /* article list: marks a draft that only its author and approvers can see */
