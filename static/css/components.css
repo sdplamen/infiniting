@@ -116,6 +116,10 @@ img.photo-display {
 .card-text-content { padding: 15px; padding-top: 0; color: #D4ECFC; }
 .profile-picture-large { max-width: 100px; border: #1f6acd double 3px; border-radius: 50%; }
 .author { display: grid; justify-items: center; }
+/* comments on every detail page: no bullets, regular-weight text; the username stays bold (<strong>) */
+.comment-list { list-style: none; padding-left: 0; }
+.comment-list p { font-weight: 400; }
+
 /* --- HTMX (templates/photos/_feed_page.html, _like.html, _rating.html, _comments.html) --- */
 .feed-more { display: inline-block; margin: 16px auto 32px; }
 .feed-more__loading { display: none; }
