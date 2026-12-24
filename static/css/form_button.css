@@ -56,11 +56,11 @@
 .photo-actions-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; }
 .photo-actions-bar > div { display: flex; align-items: center; gap: 4px; }
 .photo-actions-bar .owner-actions { margin-left: auto; gap: 8px; }
-.owner-action { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 1px solid currentColor; border-radius: 50%; font-size: 0.9rem; transition: background-color 0.2s ease, color 0.2s ease; }
+.owner-action { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; padding: 0; border: 1px solid currentColor; border-radius: 50%; font-size: 0.9rem; transition: color 0.2s ease; }
 a.owner-action-edit:link, a.owner-action-edit:visited { color: #ffc107; }
 a.owner-action-delete:link, a.owner-action-delete:visited { color: #ff6b78; }
-a.owner-action-edit:hover { background-color: #ffc107; color: #333; text-shadow: none; }
-/* delete never gets a background: the icon and its ring (currentColor) turn a stronger red */
+/* round icons never get a background: on hover the icon and its ring (currentColor) change shade */
+a.owner-action-edit:hover, a.owner-action-edit:focus-visible { color: #ff9f0a; text-shadow: none; }
 a.owner-action-delete:hover, a.owner-action-delete:focus-visible { color: #ff3347; text-shadow: none; }
 
 /* photo detail: 5-star rating. Stars sit in the DOM as 5..1 and row-reverse puts
@@ -125,9 +125,9 @@ a.create-link { display: inline-block; border: 0; padding: 0; margin: 6px 0 10px
 
 /* edit forms: round ✓ save and ✕ cancel icons (text lives in the hover hint) */
 button.owner-action-save { color: #3ddc84; }
-button.owner-action-save:hover, button.owner-action-save:focus-visible { background-color: #28a745; border-color: #28a745; color: #fff; }
+button.owner-action-save:hover, button.owner-action-save:focus-visible { color: #1fbf63; }
 a.owner-action-cancel:link, a.owner-action-cancel:visited { color: rgba(212, 236, 252, 0.75); }
-a.owner-action-cancel:hover, a.owner-action-cancel:focus-visible { background-color: #6c757d; border-color: #6c757d; color: #fff; }
+a.owner-action-cancel:hover, a.owner-action-cancel:focus-visible { color: #fff; }
 
 /* cards: the author as a small pill — on the picture's corner (photos) or the card's corner (articles) */
 .photo-frame { position: relative; }

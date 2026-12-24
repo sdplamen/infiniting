@@ -9,6 +9,7 @@ from cloudinary.utils import api_sign_request
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.template import Context, Template
+from django.templatetags.static import static
 from django.test import TestCase
 from django.urls import reverse
 from PIL import Image
@@ -73,7 +74,7 @@ class SignUploadTest(DirectUploadTestCase):
         page = self.client.get(reverse('photo-create'))
         self.assertContains(page, f'data-sign-url="{reverse("photo-upload-sign")}"')
         self.assertContains(page, 'data-direct-upload="photo"')
-        self.assertContains(page, 'js/direct-upload.js')
+        self.assertContains(page, static('js/direct-upload.js'))
         self.assertContains(page, 'type="hidden" name="direct_public_id"')
         self.assertNotContains(page, '<label for="id_direct_public_id"')   # hidden fields get no labels
 

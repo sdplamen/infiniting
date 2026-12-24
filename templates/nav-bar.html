@@ -20,11 +20,11 @@
             <li>
                 <form action="{% url 'logout' %}" method="POST" title="Изход">
                     {% csrf_token %}
-                    <button type="submit" class="custom-button"><i class="bi bi-box-arrow-right"></i></button>
+                    <button type="submit" class="custom-button nav-auth"><i class="bi bi-box-arrow-right"></i></button>
                 </form>
             </li>
         {% else %}
-            <li><a href="{% url 'login' %}" title="Вход"><i class="bi bi-door-open"></i></a></li>
+            <li><a href="{% url 'login' %}" class="nav-auth" title="Вход"><i class="bi bi-door-open"></i></a></li>
             <li><a href="{% url 'register' %}" title="Регистрация"><i class="bi bi-person-plus"></i></a></li>
         {% endif %}
     </ul>

@@ -213,8 +213,8 @@ class AuthPageButtonsTest(TestCase):
 
 
 class NavBarProfilesLinkTest(TestCase):
-    def test_nav_bar_links_to_profiles_list_for_everyone(self):
-        link = f'<a href="{reverse("user-profile-list")}" title="Профили"><i class="bi bi-person-lines-fill"></i></a>'
-        self.assertContains(self.client.get(reverse('photo-home')), link, html=True)
+    def test_nav_bar_has_no_profiles_list_link(self):
+        link = f'href="{reverse("user-profile-list")}"'
+        self.assertNotContains(self.client.get(reverse('photo-home')), link)
         self.client.force_login(UserModel.objects.create_user(username='navuser', password='pw-12345678'))
-        self.assertContains(self.client.get(reverse('article-list')), link, html=True)
+        self.assertNotContains(self.client.get(reverse('article-list')), link)

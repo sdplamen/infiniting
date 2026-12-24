@@ -116,7 +116,8 @@ class GroupPagePhotoIconsTest(TestCase):
         # photo icons live only on the photo page, not on the group's photo cards
         for user in (snapper, owner):
             self.client.force_login(user)
-            self.assertNotContains(self.client.get(url), photo_edit)
+            # the whole href: '/1/edit/' alone also matches the group's own '/groups/1/edit/'
+            self.assertNotContains(self.client.get(url), f'href="{photo_edit}"')
 
 
 from groups.models import GroupComment

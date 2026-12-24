@@ -72,6 +72,11 @@
     text-shadow: none;
 }
 
+/* login / logout: no hover box, the icon changes colour instead */
+.nav-links li .nav-auth:hover { background: none; }
+.nav-links li .nav-auth:hover i,
+.nav-links li .nav-auth:focus-visible i { color: #00b3c7; }
+
 /* keep page content and footer from hiding behind the fixed bottom bar */
 body {
     padding-bottom: 75px;

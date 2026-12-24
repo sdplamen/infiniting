@@ -1,4 +1,5 @@
 from django.contrib.auth import get_user_model
+from django.templatetags.static import static
 from django.test import TestCase
 from django.urls import reverse
 
@@ -167,7 +168,7 @@ class EssaySequenceEditorTest(EssayTestCase):
         page = self.client.get(self.url('essay-sequence'))
         self.assertContains(page, 'class="sequence-item"', count=3)
         self.assertContains(page, f'name="position-{self.ids[0]}" value="1"')
-        self.assertContains(page, 'js/essay-sequence.js')
+        self.assertContains(page, static('js/essay-sequence.js'))
         self.assertContains(page, 'p3')                     # p3 can still be added
 
     def test_reorder_caption_and_remove_in_one_save(self):

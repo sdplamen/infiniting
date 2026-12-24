@@ -1,11 +1,13 @@
-import os, io
+import io
+from unittest import mock
 from PIL import Image
+from cloudinary import CloudinaryResource
+from django.templatetags.static import static
 from django.test import TestCase, Client
 from django.urls import reverse
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.contrib.auth import get_user_model
 from photos.models import Photo, Photographer, Group, Like, Comment, Rating
-from django.conf import settings
 
 UserModel = get_user_model()
 
@@ -17,7 +19,14 @@ class PhotoUploadIntegrationTest(TestCase) :
             password='testpassword123'
         )
         self.client.login(username='testuser', password='testpassword123')
-        self.group = Group.objects.create(name='Test Group')
+        self.group = Group.objects.create(name='Test Group', author=self.user, is_approved=True)
+        self.group.members.add(self.user)
+        # never send test images to the real Cloudinary account
+        patcher = mock.patch('cloudinary.models.uploader.upload_resource',
+                             return_value=CloudinaryResource('photos/test', format='jpg', version=1,
+                                                             type='upload', resource_type='image', metadata={}))
+        self.upload = patcher.start()
+        self.addCleanup(patcher.stop)
 
     def create_test_image(self) :
         image = Image.new('RGB', (100, 100), color='red')
@@ -38,10 +47,8 @@ class PhotoUploadIntegrationTest(TestCase) :
         self.assertIsNotNone(photo)
         self.assertEqual(photo.caption, 'Test photo caption')
         self.assertEqual(photo.group, self.group)
-        self.assertTrue(photo.image.name.startswith('photographer_pictures/test_image'))
-
-        if os.path.exists(os.path.join(settings.MEDIA_ROOT, photo.image.name)) :
-            os.remove(os.path.join(settings.MEDIA_ROOT, photo.image.name))
+        self.upload.assert_called_once()
+        self.assertEqual(photo.image.public_id, 'photos/test')
 
     def test__photo_upload__without_photographer_profile(self) :
         Photographer.objects.filter(user=self.user).delete()
@@ -71,8 +78,6 @@ class PhotoUploadIntegrationTest(TestCase) :
 
         self.assertFalse(Photo.objects.filter(caption='Test photo caption').exists())
 
-from unittest import mock
-from cloudinary import CloudinaryResource
 from PIL.TiffImagePlugin import IFDRational
 from photos.exif import extract_exif
 
@@ -430,7 +435,7 @@ class LightboxTest(TestCase):
         self.assertContains(page, f'data-prev-url="{self.url(self.newest)}"')
         self.assertContains(page, f'data-next-url="{self.url(self.oldest)}"')
         self.assertContains(page, 'class="lb-control lb-nav lb-prev"')
-        self.assertContains(page, 'js/lightbox.js')
+        self.assertContains(page, static('js/lightbox.js'))
 
     def test_ends_have_no_prev_or_next(self):
         first = self.client.get(self.url(self.newest))
