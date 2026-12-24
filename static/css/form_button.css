@@ -49,7 +49,6 @@
 .form-centered .form-field input,
 .form-centered .form-field textarea,
 .form-centered .form-field select { display: block; margin-left: auto; margin-right: auto; }
-.form-centered .help-text ul { list-style-position: inside; padding-left: 0; }
 .form-centered .message-alert { margin-left: auto; margin-right: auto; }
 
 /* photo detail: like · rating · edit/delete on one row */

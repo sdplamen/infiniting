@@ -152,7 +152,7 @@
                         <li>
                             <p>
                                 <i class="fas fa-user-circle me-1"></i>
-                                <strong><a href="{% url 'user-profile-detail' pk=comment.user.photographer.pk %}">{{ comment.user.username }}</a>:</strong>
+                                <strong><a href="{% url 'user-profile-detail' pk=comment.user.photographer.pk %}">{{ comment.user.username }}</a></strong>
                                 {{ comment.text }}
                             </p>
                             <small class="text-muted">{{ comment.created_at|date:"d M Y H:i" }}</small>
